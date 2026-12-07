@@ -1,7 +1,7 @@
 --[[
 Title: A La Mode
 Author: Wobin
-Date: 01/10/2026
+Date: 07/12/2026
 Repository: https://github.com/Wobin/ALaMode
 --]]
 
@@ -9,6 +9,7 @@ local mod = get_mod("A la Mode")
 mod.version = mod.get_metadata and mod:get_metadata("version") or "unknown"
 
 local Color = Color
+local math_floor = math.floor
 
 local valid_weapons = mod:io_dofile("A La Mode/scripts/mods/A La Mode/data/weapon_info")
 
@@ -40,6 +41,13 @@ local get_colours = function(setting_id)
         if defaults[4] then
             built[weapon][4] = mod:get(weapon .. "-color_3") or swatch(defaults[4])
         end
+        if defaults.tiers then
+            local tiers = {}
+            for i = 1, #defaults.tiers do
+                tiers[i] = mod:get(weapon .. "-tier_" .. i) or swatch(defaults.tiers[i])
+            end
+            built[weapon].tiers = tiers
+        end
     end
     weapon_colors = built
 end
@@ -66,20 +74,62 @@ mod.init = function()
         local current_weapon = slot_cache.weapon
         local current_weapon_colours = slot_cache.weapon_colours
         
-        if slot == ( current_weapon and current_weapon_colours[1] or "") and self._slot_component.special_active ~= nil then        
-            
-            local special_active = self._slot_component.special_active
+        if current_weapon and current_weapon_colours and slot == current_weapon_colours[1] then
+            local target_color
+            local tiers = current_weapon_colours.tiers
+
+            if tiers then
+                local weapon_template = self._weapon_template
+                local tweak_data = weapon_template and weapon_template.weapon_special_tweak_data
+                local cost = tweak_data and tweak_data.num_charges_to_consume_on_activation
+                local charges = self._slot_component.num_special_charges
+
+                if not cost or cost <= 0 or not charges then
+                    return
+                end
+
+                local tier = math_floor(charges / cost)
+
+                if tier > #tiers then
+                    tier = #tiers
+                end
+
+                target_color = tier > 0 and tiers[tier] or current_weapon_colours[2]
+            else
+                local special_active
+                local buff_name = current_weapon.buff
+
+                if buff_name then
+                    local data = self._data
+                    local player = data and data.player
+                    local player_unit = player and player.player_unit
+                    local buff_extension = player_unit and ScriptUnit.has_extension(player_unit, "buff_system")
+
+                    if not buff_extension then
+                        return
+                    end
+
+                    special_active = buff_extension:has_buff_using_buff_template(buff_name)
+                else
+                    special_active = self._slot_component.special_active
+
+                    if special_active == nil then
+                        return
+                    end
+                end
+
+                local current_num_activations = self._slot_component.num_special_charges
+                local inactive = current_weapon_colours[2]
+                local active = current_weapon_colours[3]
+                local cooldown = current_weapon_colours[4]
+                local is_cooldown = cooldown and not special_active and current_num_activations == 0
+
+                target_color = is_cooldown and cooldown or (special_active and active or inactive)
+            end
+
             local icon_widget = self._widgets_by_name.icon
             local icon_style = icon_widget.style.icon
-            local current_num_activations = self._slot_component.num_special_charges
-            
-            local inactive =    current_weapon_colours[2]
-            local active =      current_weapon_colours[3]
-            local cooldown =    current_weapon_colours[4] or nil            
-                                 
-            local is_cooldown = cooldown and not special_active and current_num_activations == 0
-            local target_color = is_cooldown and cooldown or (special_active and active or inactive)
-            
+
             local color_changed = false
             for i = 2, 4 do 
                 if icon_style.color[i] ~= target_color[i] then

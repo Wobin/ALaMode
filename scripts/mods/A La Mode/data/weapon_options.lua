@@ -66,6 +66,23 @@ M.build = function(valid_weapons)
 			},
 		}
 
+		local tiers = data.tiers
+
+		if tiers then
+			sub[2] = nil
+
+			for tier = 1, #tiers do
+				sub[#sub + 1] = {
+					setting_id = key .. "-tier_" .. tier,
+					type = "color",
+					title = "alm_color_tier_" .. tier,
+					localize = true,
+					default_value = swatch(tiers[tier]),
+					has_alpha = false,
+				}
+			end
+		end
+
 		if data[4] then
 			sub[#sub + 1] = {
 				setting_id = key .. "-color_3",
