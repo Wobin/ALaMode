@@ -14,14 +14,53 @@ end
 
 M.swatch = swatch
 
-local function display_name(key, data)
-	local ok, text = pcall(Localize, data[1])
+local function localized(loc_key)
+	local ok, text = pcall(Localize, loc_key)
 
-	if ok and type(text) == "string" and text ~= "" and text ~= data[1] then
+	if ok and type(text) == "string" and text ~= "" and text ~= loc_key and string.sub(text, 1, 1) ~= "<" then
 		return text
 	end
 
-	return string.match(key, "[^/]+$") or key
+	return nil
+end
+
+local function display_name(key, data)
+	local bare = string.match(key, "[^/]+$") or key
+	local family = localized(data[1])
+
+	if not family then
+		return bare
+	end
+
+	local mark = localized("loc_weapon_mark_" .. bare)
+	local pattern = localized("loc_weapon_pattern_" .. bare)
+		or localized("loc_weapon_pattern_" .. string.gsub(bare, "_m%d+$", "_m1"))
+
+	if pattern and mark then
+		return family .. " (" .. pattern .. " " .. mark .. ")"
+	elseif pattern or mark then
+		return family .. " (" .. (pattern or mark) .. ")"
+	end
+
+	return family
+end
+
+local function make_unique(entries)
+	local count = {}
+
+	for i = 1, #entries do
+		local label = entries[i].label
+
+		count[label] = (count[label] or 0) + 1
+	end
+
+	for i = 1, #entries do
+		local entry = entries[i]
+
+		if count[entry.label] > 1 then
+			entry.label = entry.label .. " [" .. (string.match(entry.key, "[^/]+$") or entry.key) .. "]"
+		end
+	end
 end
 
 M.build = function(valid_weapons)
@@ -30,6 +69,8 @@ M.build = function(valid_weapons)
 	for key, data in pairs(valid_weapons) do
 		entries[#entries + 1] = { key = key, data = data, label = display_name(key, data) }
 	end
+
+	make_unique(entries)
 
 	table.sort(entries, function(a, b)
 		if a.label == b.label then
@@ -92,6 +133,21 @@ M.build = function(valid_weapons)
 				default_value = swatch(data[4]),
 				has_alpha = false,
 			}
+		end
+
+		local blessed = data.blessed
+
+		if blessed then
+			for index = 1, #blessed do
+				sub[#sub + 1] = {
+					setting_id = key .. "-blessed_" .. index,
+					type = "color",
+					title = "alm_color_blessed_" .. index,
+					localize = true,
+					default_value = swatch(blessed[index]),
+					has_alpha = false,
+				}
+			end
 		end
 
 		blocks[i] = {

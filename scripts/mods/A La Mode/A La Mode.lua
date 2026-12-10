@@ -1,7 +1,7 @@
 --[[
 Title: A La Mode
 Author: Wobin
-Date: 07/12/2026
+Date: 10/12/2026
 Repository: https://github.com/Wobin/ALaMode
 --]]
 
@@ -14,6 +14,7 @@ local math_floor = math.floor
 local valid_weapons = mod:io_dofile("A La Mode/scripts/mods/A La Mode/data/weapon_info")
 
 local weapon_colors = {}
+local current_weapons = {}
 
 local swatch = function(name)
     local options = mod.weapon_options
@@ -48,14 +49,20 @@ local get_colours = function(setting_id)
             end
             built[weapon].tiers = tiers
         end
+        if defaults.blessed then
+            local blessed = {}
+            for i = 1, #defaults.blessed do
+                blessed[i] = mod:get(weapon .. "-blessed_" .. i) or swatch(defaults.blessed[i])
+            end
+            built[weapon].blessed = blessed
+        end
     end
     weapon_colors = built
+    current_weapons = {}
 end
 
 
 mod.game_state = mod:persistent_table("gameState", {})
-
-local current_weapons = {}
 
 mod.init = function()
     get_colours()
@@ -97,7 +104,9 @@ mod.init = function()
                 target_color = tier > 0 and tiers[tier] or current_weapon_colours[2]
             else
                 local special_active
+                local buff_active
                 local buff_name = current_weapon.buff
+                local blessed = current_weapon_colours.blessed
 
                 if buff_name then
                     local data = self._data
@@ -109,7 +118,11 @@ mod.init = function()
                         return
                     end
 
-                    special_active = buff_extension:has_buff_using_buff_template(buff_name)
+                    buff_active = buff_extension:has_buff_using_buff_template(buff_name)
+                end
+
+                if buff_name and not blessed then
+                    special_active = buff_active
                 else
                     special_active = self._slot_component.special_active
 
@@ -124,7 +137,11 @@ mod.init = function()
                 local cooldown = current_weapon_colours[4]
                 local is_cooldown = cooldown and not special_active and current_num_activations == 0
 
-                target_color = is_cooldown and cooldown or (special_active and active or inactive)
+                if blessed and buff_active then
+                    target_color = special_active and blessed[2] or blessed[1]
+                else
+                    target_color = is_cooldown and cooldown or (special_active and active or inactive)
+                end
             end
 
             local icon_widget = self._widgets_by_name.icon

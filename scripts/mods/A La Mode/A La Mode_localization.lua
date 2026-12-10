@@ -7,6 +7,8 @@ return {
 	alm_color_tier_1 = { en = "One charge ready" },
 	alm_color_tier_2 = { en = "Two charges ready" },
 	alm_color_tier_3 = { en = "Three charges ready" },
+	alm_color_blessed_1 = { en = "Mode A / Normal, blessed" },
+	alm_color_blessed_2 = { en = "Mode B / Active, blessed" },
 	mod_description = {
 		en = "A La Mode outlines the weapon state in different colours for weapons with a toggleable state",
 		ru = "A La Mode - подсвечивает состояние оружия разными цветами для оружия с переключаемым режимом",
