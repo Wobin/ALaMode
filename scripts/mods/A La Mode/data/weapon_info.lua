@@ -56,8 +56,8 @@ local valid_weapons = {
     ["content/items/weapons/player/melee/transonic_sword_transonic_knife_p1_m1"] = {"loc_weapon_family_transonic_sword_transonic_knife_p1_m1", "terminal_text_body", "magenta"},
     ["content/items/weapons/player/melee/powersword_p3_m1"] =                       {"loc_weapon_family_powersword_p3_m1", "terminal_text_body", "cyan", gauge = "yellow"},
     ["content/items/weapons/player/melee/powermaul_p3_m1"] =                        {"loc_weapon_family_powermaul_p3_m1", "terminal_text_body", "cyan", gauge = "yellow"},
-    ["content/items/weapons/player/melee/powermaul_shield_p1_m1"] =                 {"loc_weapon_family_powermaul_shield_p1_m1", "terminal_text_body", "cyan", gauge = "yellow"},
-    ["content/items/weapons/player/melee/powermaul_shield_p1_m2"] =                 {"loc_weapon_family_powermaul_shield_p1_m1", "terminal_text_body", "cyan", gauge = "yellow"},
+    ["content/items/weapons/player/melee/powermaul_shield_p1_m1"] =                 {"loc_weapon_family_powermaul_shield_p1_m1", "terminal_text_body", tiers = {"yellow", "orange"}, gauge = true},
+    ["content/items/weapons/player/melee/powermaul_shield_p1_m2"] =                 {"loc_weapon_family_powermaul_shield_p1_m1", "terminal_text_body", tiers = {"yellow", "orange"}, gauge = true},
 
     -- Sister Novitiate weapons
     ["content/items/weapons/player/melee/chainsword_2h_p2_m1"] =    {"loc_weapon_family_chainsword_2h_p2_m1", "terminal_text_body", "cyan"},
