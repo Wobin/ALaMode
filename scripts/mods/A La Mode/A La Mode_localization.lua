@@ -7,6 +7,7 @@ return {
 	alm_color_tier_1 = { en = "One charge ready" },
 	alm_color_tier_2 = { en = "Two charges ready" },
 	alm_color_tier_3 = { en = "Three charges ready" },
+	alm_color_gauge = { en = "Charge gauge" },
 	alm_color_blessed_1 = { en = "Mode A / Normal, blessed" },
 	alm_color_blessed_2 = { en = "Mode B / Active, blessed" },
 	mod_description = {

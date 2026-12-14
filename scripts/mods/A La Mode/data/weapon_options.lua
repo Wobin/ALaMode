@@ -135,6 +135,17 @@ M.build = function(valid_weapons)
 			}
 		end
 
+		if type(data.gauge) == "string" then
+			sub[#sub + 1] = {
+				setting_id = key .. "-gauge",
+				type = "color",
+				title = "alm_color_gauge",
+				localize = true,
+				default_value = swatch(data.gauge),
+				has_alpha = false,
+			}
+		end
+
 		local blessed = data.blessed
 
 		if blessed then

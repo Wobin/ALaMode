@@ -1,7 +1,7 @@
 --[[
 Title: A La Mode
 Author: Wobin
-Date: 10/12/2026
+Date: 12/12/2026
 Repository: https://github.com/Wobin/ALaMode
 --]]
 
@@ -14,6 +14,8 @@ local math_floor = math.floor
 local valid_weapons = mod:io_dofile("A La Mode/scripts/mods/A La Mode/data/weapon_info")
 
 local weapon_colors = {}
+local FILL_STYLE_ID = "alm_fill"
+local DEFINITIONS_PATH = "scripts/ui/hud/elements/player_weapon/hud_element_player_weapon_definitions"
 local current_weapons = {}
 
 local swatch = function(name)
@@ -56,6 +58,9 @@ local get_colours = function(setting_id)
             end
             built[weapon].blessed = blessed
         end
+        if type(defaults.gauge) == "string" then
+            built[weapon].gauge = mod:get(weapon .. "-gauge") or swatch(defaults.gauge)
+        end
     end
     weapon_colors = built
     current_weapons = {}
@@ -63,6 +68,47 @@ end
 
 
 mod.game_state = mod:persistent_table("gameState", {})
+
+mod:hook_require(DEFINITIONS_PATH, function(definitions)
+    local widget_definitions = definitions and definitions.widget_definitions
+    local icon_definition = widget_definitions and widget_definitions.icon
+
+    if not icon_definition or not icon_definition.style or icon_definition.style[FILL_STYLE_ID] then
+        return
+    end
+
+    local base_style = icon_definition.style.icon
+    local base_size = base_style and base_style.size
+
+    if not base_size then
+        return
+    end
+
+    local UIWidget = require("scripts/managers/ui/ui_widget")
+
+    UIWidget.add_definition_pass(icon_definition, {
+        pass_type = "texture_uv",
+        style_id = FILL_STYLE_ID,
+        value_id = "icon",
+        style = {
+            horizontal_alignment = "right",
+            vertical_alignment = "center",
+            size = { 0, base_size[2] },
+            offset = { 0, 0, 5 },
+            color = { 0, 255, 255, 255 },
+            uvs = { { 1, 0 }, { 1, 1 } },
+        },
+    })
+end)
+
+local hide_fill = function(icon_widget)
+    local fill_style = icon_widget.style[FILL_STYLE_ID]
+
+    if fill_style and fill_style.color[1] ~= 0 then
+        fill_style.color[1] = 0
+        icon_widget.dirty = true
+    end
+end
 
 mod.init = function()
     get_colours()
@@ -84,10 +130,17 @@ mod.init = function()
         if current_weapon and current_weapon_colours and slot == current_weapon_colours[1] then
             local target_color
             local tiers = current_weapon_colours.tiers
+            local icon_widget = self._widgets_by_name.icon
+            local icon_style = icon_widget.style.icon
+            local fill_style = icon_widget.style[FILL_STYLE_ID]
+            local fill_fraction
+            local fill_color
+            local tier_pending
+            local weapon_template = self._weapon_template
+            local tweak_data = weapon_template and weapon_template.weapon_special_tweak_data
+            local max_charges = fill_style and current_weapon.gauge and tweak_data and (tweak_data.max_charges or tweak_data.max_num_charges)
 
             if tiers then
-                local weapon_template = self._weapon_template
-                local tweak_data = weapon_template and weapon_template.weapon_special_tweak_data
                 local cost = tweak_data and tweak_data.num_charges_to_consume_on_activation
                 local charges = self._slot_component.num_special_charges
 
@@ -101,7 +154,19 @@ mod.init = function()
                     tier = #tiers
                 end
 
-                target_color = tier > 0 and tiers[tier] or current_weapon_colours[2]
+                if max_charges and max_charges > 0 then
+                    fill_fraction = charges / max_charges
+
+                    if fill_fraction > 1 then
+                        fill_fraction = 1
+                    end
+
+                    fill_color = tiers[tier > 0 and tier or 1]
+                    tier_pending = tier == 0
+                    target_color = current_weapon_colours[2]
+                else
+                    target_color = tier > 0 and tiers[tier] or current_weapon_colours[2]
+                end
             else
                 local special_active
                 local buff_active
@@ -142,10 +207,19 @@ mod.init = function()
                 else
                     target_color = is_cooldown and cooldown or (special_active and active or inactive)
                 end
-            end
 
-            local icon_widget = self._widgets_by_name.icon
-            local icon_style = icon_widget.style.icon
+                local gauge_color = current_weapon_colours.gauge
+
+                if gauge_color and max_charges and max_charges > 0 and current_num_activations then
+                    fill_fraction = current_num_activations / max_charges
+
+                    if fill_fraction > 1 then
+                        fill_fraction = 1
+                    end
+
+                    fill_color = gauge_color
+                end
+            end
 
             local color_changed = false
             for i = 2, 4 do 
@@ -157,6 +231,46 @@ mod.init = function()
             if color_changed then
                 icon_widget.dirty = true
             end
+
+            if fill_fraction then
+                local fill_changed = false
+                local fill_colour = fill_style.color
+                local fill_size = fill_style.size
+                local icon_size = icon_style.size
+                local width = icon_size[1] * fill_fraction
+                local alpha = icon_style.color[1]
+
+                if tier_pending then
+                    alpha = alpha * 0.5
+                end
+
+                if fill_size[1] ~= width or fill_size[2] ~= icon_size[2] then
+                    fill_size[1] = width
+                    fill_size[2] = icon_size[2]
+                    fill_style.uvs[1][1] = 1 - fill_fraction
+                    fill_changed = true
+                end
+
+                if fill_colour[1] ~= alpha then
+                    fill_colour[1] = alpha
+                    fill_changed = true
+                end
+
+                for i = 2, 4 do
+                    if fill_colour[i] ~= fill_color[i] then
+                        fill_colour[i] = fill_color[i]
+                        fill_changed = true
+                    end
+                end
+
+                if fill_changed then
+                    icon_widget.dirty = true
+                end
+            else
+                hide_fill(icon_widget)
+            end
+        elseif slot_cache.weapon_name then
+            hide_fill(self._widgets_by_name.icon)
         end
     end)            
     mod.initialized = true    
