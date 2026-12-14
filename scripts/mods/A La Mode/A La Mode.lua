@@ -1,7 +1,7 @@
 --[[
 Title: A La Mode
 Author: Wobin
-Date: 12/12/2026
+Date: 14/12/2026
 Repository: https://github.com/Wobin/ALaMode
 --]]
 
@@ -210,7 +210,7 @@ mod.init = function()
 
                 local gauge_color = current_weapon_colours.gauge
 
-                if gauge_color and max_charges and max_charges > 0 and current_num_activations then
+                if gauge_color and max_charges and max_charges > 0 and current_num_activations and (special_active or not current_weapon.gauge_active_only) then
                     fill_fraction = current_num_activations / max_charges
 
                     if fill_fraction > 1 then
