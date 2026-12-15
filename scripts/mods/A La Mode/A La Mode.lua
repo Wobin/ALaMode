@@ -1,7 +1,7 @@
 --[[
 Title: A La Mode
 Author: Wobin
-Date: 15/12/2026
+Date: 16/12/2026
 Repository: https://github.com/Wobin/ALaMode
 --]]
 
@@ -135,6 +135,7 @@ mod:hook_require(DEFINITIONS_PATH, function(definitions)
             offset = { 0, 0, 5 },
             color = { 0, 255, 255, 255 },
             uvs = { { 1, 0 }, { 1, 1 } },
+            strict_lifetime = true,
         },
     })
 end)
