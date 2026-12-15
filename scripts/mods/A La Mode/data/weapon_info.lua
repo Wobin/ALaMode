@@ -20,10 +20,10 @@ local valid_weapons = {
     -- Power Swords (Activation/Charging)
     ["content/items/weapons/player/melee/powersword_p1_m1"] =       {"loc_weapon_family_powersword_p1_m1", "terminal_text_body", "cyan"},
     ["content/items/weapons/player/melee/powersword_p1_m2"] =       {"loc_weapon_family_powersword_p1_m1", "terminal_text_body", "cyan"},
-    ["content/items/weapons/player/melee/powersword_p2_m1"] =       {"loc_weapon_family_powersword_p2_m1", "terminal_text_body", "cyan"},
-    ["content/items/weapons/player/melee/powersword_p2_m2"] =       {"loc_weapon_family_powersword_p2_m1", "terminal_text_body", "cyan"},
-    ["content/items/weapons/player/melee/powersword_2h_p1_m1"] =    {"loc_weapon_family_powersword_2h_p1_m1", "terminal_text_body", "cyan"},
-    ["content/items/weapons/player/melee/powersword_2h_p1_m2"] =    {"loc_weapon_family_powersword_2h_p1_m1", "terminal_text_body", "cyan"},
+    ["content/items/weapons/player/melee/powersword_p2_m1"] =       {"loc_weapon_family_powersword_p2_m1", "terminal_text_body", "cyan", "red", gauge = "yellow", gauge_heat = true},
+    ["content/items/weapons/player/melee/powersword_p2_m2"] =       {"loc_weapon_family_powersword_p2_m1", "terminal_text_body", "cyan", "red", gauge = "yellow", gauge_heat = true},
+    ["content/items/weapons/player/melee/powersword_2h_p1_m1"] =    {"loc_weapon_family_powersword_2h_p1_m1", "terminal_text_body", "cyan", "red", gauge = "yellow", gauge_heat = true},
+    ["content/items/weapons/player/melee/powersword_2h_p1_m2"] =    {"loc_weapon_family_powersword_2h_p1_m1", "terminal_text_body", "cyan", "red", gauge = "yellow", gauge_heat = true},
     
     -- Force Swords (Warp Charge/Kill Count)
     ["content/items/weapons/player/melee/forcesword_p1_m1"] =       {"loc_weapon_family_forcesword_p1_m1", "terminal_text_body", "cyan"},
@@ -38,8 +38,8 @@ local valid_weapons = {
     
     -- Power Mauls (Explode on Impact)
     ["content/items/weapons/player/melee/powermaul_2h_p1_m1"] =     {"loc_weapon_family_powermaul_2h_p1_m1", "terminal_text_body", "cyan"},
-    ["content/items/weapons/player/melee/powermaul_2h_p1_m2"] =     {"loc_weapon_family_powermaul_2h_p1_m1", "terminal_text_body", "cyan", "red"},
-    ["content/items/weapons/player/melee/ogryn_powermaul_p1_m1"] ={"loc_weapon_family_ogryn_powermaul_p1_m1", "terminal_text_body", "cyan", "red"},
+    ["content/items/weapons/player/melee/powermaul_2h_p1_m2"] =     {"loc_weapon_family_powermaul_2h_p1_m1", "terminal_text_body", "cyan", "red", gauge = "yellow", gauge_cooldown = true},
+    ["content/items/weapons/player/melee/ogryn_powermaul_p1_m1"] ={"loc_weapon_family_ogryn_powermaul_p1_m1", "terminal_text_body", "cyan", "red", gauge = "yellow", gauge_cooldown = true},
         
     -- Needle Pistols (Toggle Mode)
     ["content/items/weapons/player/ranged/needlepistol_p1_m1"] =    {"loc_weapon_family_needlepistol_p1_m1", "yellow", "cyan"},
@@ -49,8 +49,8 @@ local valid_weapons = {
     ["content/items/weapons/player/ranged/shotgun_p1_m1"] =         {"loc_weapon_family_shotgun_p1_m1", "terminal_text_body", "cyan"},
     ["content/items/weapons/player/ranged/shotgun_p1_m2"] =         {"loc_weapon_family_shotgun_p1_m1", "terminal_text_body", "cyan"},
     ["content/items/weapons/player/ranged/shotgun_p1_m3"] =         {"loc_weapon_family_shotgun_p1_m1", "terminal_text_body", "cyan"},
-    ["content/items/weapons/player/ranged/shotgun_p4_m1"] =         {"loc_weapon_family_shotgun_p4_m1", "terminal_text_body", "cyan", gauge = "yellow", gauge_active_only = true},
-    ["content/items/weapons/player/ranged/shotgun_p4_m2"] =         {"loc_weapon_family_shotgun_p4_m1", "terminal_text_body", "cyan", gauge = "yellow", gauge_active_only = true},
+    ["content/items/weapons/player/ranged/shotgun_p4_m1"] =         {"loc_weapon_family_shotgun_p4_m1", "terminal_text_body", "cyan", gauge = "yellow"},
+    ["content/items/weapons/player/ranged/shotgun_p4_m2"] =         {"loc_weapon_family_shotgun_p4_m1", "terminal_text_body", "cyan", gauge = "yellow"},
 
     -- Cryptek / Skitarii (Mechanicus) weapons
     ["content/items/weapons/player/melee/transonic_sword_transonic_knife_p1_m1"] = {"loc_weapon_family_transonic_sword_transonic_knife_p1_m1", "terminal_text_body", "magenta"},
