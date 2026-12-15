@@ -135,6 +135,16 @@ M.build = function(valid_weapons)
 			}
 		end
 
+		if data.gauge then
+			sub[#sub + 1] = {
+				setting_id = key .. "-gauge_enabled",
+				type = "checkbox",
+				title = "alm_gauge_enabled",
+				localize = true,
+				default_value = true,
+			}
+		end
+
 		if type(data.gauge) == "string" then
 			sub[#sub + 1] = {
 				setting_id = key .. "-gauge",

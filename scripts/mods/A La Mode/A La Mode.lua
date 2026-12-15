@@ -1,7 +1,7 @@
 --[[
 Title: A La Mode
 Author: Wobin
-Date: 14/12/2026
+Date: 15/12/2026
 Repository: https://github.com/Wobin/ALaMode
 --]]
 
@@ -58,6 +58,7 @@ local get_colours = function(setting_id)
             end
             built[weapon].blessed = blessed
         end
+        built[weapon].gauge_enabled = defaults.gauge and mod:get(weapon .. "-gauge_enabled") ~= false
         if type(defaults.gauge) == "string" then
             built[weapon].gauge = mod:get(weapon .. "-gauge") or swatch(defaults.gauge)
         end
@@ -138,7 +139,7 @@ mod.init = function()
             local tier_pending
             local weapon_template = self._weapon_template
             local tweak_data = weapon_template and weapon_template.weapon_special_tweak_data
-            local max_charges = fill_style and current_weapon.gauge and tweak_data and (tweak_data.max_charges or tweak_data.max_num_charges)
+            local max_charges = fill_style and current_weapon_colours.gauge_enabled and tweak_data and (tweak_data.max_charges or tweak_data.max_num_charges)
 
             if tiers then
                 local cost = tweak_data and tweak_data.num_charges_to_consume_on_activation
